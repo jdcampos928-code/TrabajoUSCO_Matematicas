@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Función Lineal — Blog Matemático</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --cream: #F7F4EF;
+    --warm-white: #FDFCFA;
+    --charcoal: #1a1a1a;
+    --mid: #6b6b6b;
+    --light: #c8c4bc;
+    --accent: #C4914A;
+    --accent-light: #F0E8D8;
+    --teal: #3D7A6F;
+    --teal-light: #E0EDEB;
+  }
+ 
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    font-weight: 300;
+  }
+ 
+  /* NAV */
+  header {
+    text-align: center;
+    padding: 2rem 2rem 0;
+    border-bottom: 1px solid var(--light);
+  }
+  .site-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--charcoal);
+  }
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    padding: 1rem 0;
+    margin-top: 0.75rem;
+  }
+  nav a {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--mid);
+    font-weight: 400;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  nav a:hover, nav a.active { color: var(--accent); }
+ 
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 480px;
+    overflow: hidden;
+    background: var(--cream);
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(180,170,155,0.25) 39px, rgba(180,170,155,0.25) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(180,170,155,0.25) 39px, rgba(180,170,155,0.25) 40px),
+      var(--cream);
+  }
+  .hero-graph {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-card {
+    background: white;
+    padding: 2rem 2.5rem;
+    text-align: center;
+    border: 1px solid var(--light);
+    max-width: 320px;
+    animation: fadeUp 0.8s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-card .formula {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+  .hero-card .subtitle {
+    font-size: 13px;
+    color: var(--mid);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .hero-card .btn {
+    display: inline-block;
+    margin-top: 1.25rem;
+    padding: 0.6rem 1.5rem;
+    border: 1px solid var(--charcoal);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: transparent;
+    color: var(--charcoal);
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    transition: all 0.2s;
+  }
+  .hero-card .btn:hover { background: var(--charcoal); color: white; }
+ 
+  /* SVG graph decoration */
+  .hero-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none;
+  }
+ 
+  /* GRID */
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0;
+    border-top: 1px solid var(--light);
+  }
+ 
+  .grid-cell {
+    border-right: 1px solid var(--light);
+    border-bottom: 1px solid var(--light);
+    min-height: 240px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .grid-cell:nth-child(3n) { border-right: none; }
+ 
+  .cell-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(20%) sepia(10%);
+  }
+ 
+  /* Cells with colored bg and text */
+  .cell-text {
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .cell-text:hover { filter: brightness(0.96); }
+ 
+  .cell-text .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+  .cell-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .cell-text p {
+    font-size: 13px;
+    line-height: 1.7;
+    opacity: 0.75;
+    max-width: 22ch;
+  }
+  .cell-text .link {
+    margin-top: 1.25rem;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 400;
+    opacity: 0.8;
+  }
+ 
+  /* Dark cell */
+  .cell-dark { background: var(--charcoal); color: white; }
+  .cell-dark .eyebrow { color: var(--accent); }
+  .cell-dark .link { color: var(--accent); }
+ 
+  /* Cream cell */
+  .cell-cream { background: var(--accent-light); color: var(--charcoal); }
+  .cell-cream .eyebrow { color: var(--accent); }
+ 
+  /* Teal cell */
+  .cell-teal { background: var(--teal-light); color: var(--charcoal); }
+  .cell-teal .eyebrow { color: var(--teal); }
+ 
+  /* White cell */
+  .cell-white { background: white; color: var(--charcoal); }
+  .cell-white .eyebrow { color: var(--mid); }
+ 
+  /* Image overlay cells */
+  .cell-overlay {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .overlay-canvas {
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .overlay-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%);
+  }
+  .overlay-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: white;
+    font-weight: 400;
+    font-style: italic;
+  }
+ 
+  /* Section content panels */
+  .content-panel {
+    display: none;
+    padding: 4rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeUp 0.4s ease;
+  }
+  .content-panel.active { display: block; }
+ 
+  .content-panel h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 400;
+    margin-bottom: 1.5rem;
+    color: var(--charcoal);
+  }
+  .content-panel h1 em { font-style: italic; color: var(--accent); }
+ 
+  .prose {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #333;
+    max-width: 68ch;
+  }
+ 
+  .formula-banner {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--charcoal);
+  }
+ 
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--light);
+    border: 1px solid var(--light);
+    margin: 2rem 0;
+  }
+  .part-card {
+    background: white;
+    padding: 1.5rem;
+  }
+  .part-card .sym {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .part-card .name {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mid);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .part-card .desc {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.6;
+  }
+ 
+  /* Graph explorer */
+  .explorer-wrap {
+    background: var(--cream);
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .explorer-wrap h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .sliders { margin-bottom: 1.5rem; }
+  .sl-row {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .sl-row label {
+    font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; min-width: 130px;
+    color: var(--mid);
+  }
+  .sl-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .sl-row .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; min-width: 40px; text-align: right;
+    color: var(--charcoal);
+  }
+  .eq-live {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--charcoal);
+    margin-top: 1rem;
+  }
+ 
+  /* Exercises */
+  .ejercicio {
+    border-bottom: 1px solid var(--light);
+    padding: 2rem 0;
+  }
+  .ejercicio:first-child { border-top: 1px solid var(--light); }
+  .ejercicio .num {
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--accent);
+    font-weight: 500; margin-bottom: 0.5rem;
+  }
+  .ejercicio h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 400;
+    margin-bottom: 0.75rem;
+  }
+  .ejercicio .enunciado {
+    font-size: 15px; color: #444; line-height: 1.7;
+    background: var(--cream); padding: 1rem 1.25rem;
+    border-left: 2px solid var(--light);
+    margin-bottom: 0.75rem;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+  }
+  .solucion {
+    display: none;
+    background: white;
+    border: 1px solid var(--light);
+    padding: 1.25rem;
+    font-size: 14px; line-height: 1.8; color: #444;
+    margin-top: 0.75rem;
+  }
+  .solucion strong { color: var(--teal); font-weight: 500; }
+  .btn-sol {
+    background: transparent;
+    border: 1px solid var(--charcoal);
+    padding: 0.5rem 1.25rem;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Jost', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-sol:hover { background: var(--charcoal); color: white; }
+ 
+  /* Apps */
+  .app-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--light);
+    border: 1px solid var(--light);
+    margin: 2rem 0;
+  }
+  .app-cell {
+    background: white;
+    padding: 1.75rem;
+  }
+  .app-cell .cat {
+    font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--accent);
+    font-weight: 500; margin-bottom: 0.75rem;
+    display: block;
+  }
+  .app-cell h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 400;
+    margin-bottom: 0.75rem;
+  }
+  .app-cell p { font-size: 13px; color: #555; line-height: 1.7; }
+  .app-cell code {
+    background: var(--accent-light);
+    padding: 2px 6px;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9em;
+    color: var(--charcoal);
+    font-style: italic;
+  }
+ 
+  /* Glosario */
+  .glos-item {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 2rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--light);
+    align-items: baseline;
+  }
+  .glos-item:first-child { border-top: 1px solid var(--light); }
+  .glos-term {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-style: italic;
+    color: var(--charcoal);
+  }
+  .glos-def { font-size: 14px; line-height: 1.7; color: #555; }
+ 
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid var(--light);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+ 
+  @media (max-width: 700px) {
+    .grid-container { grid-template-columns: 1fr; }
+    .grid-cell { border-right: none; min-height: 180px; }
+    .app-row { grid-template-columns: 1fr; }
+    .glos-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    nav { gap: 1.25rem; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+ 
+<header>
+  <h1 class="site-title">Función Lineal</h1>
+  <nav>
+    <a class="active" onclick="showSection('home')">Inicio</a>
+    <a onclick="showSection('intro')">Introducción</a>
+    <a onclick="showSection('grafica')">Gráfica</a>
+    <a onclick="showSection('ejercicios')">Ejercicios</a>
+    <a onclick="showSection('aplicaciones')">Aplicaciones</a>
+    <a onclick="showSection('glosario')">Glosario</a>
+  </nav>
+</header>
+ 
+<!-- HOME -->
+<div id="home" class="active-section">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <svg class="hero-svg" viewBox="0 0 1200 480" preserveAspectRatio="none">
+      <line x1="0" y1="380" x2="1200" y2="100" stroke="#C4914A" stroke-width="1.5" opacity="0.4"/>
+      <line x1="0" y1="460" x2="1200" y2="200" stroke="#3D7A6F" stroke-width="1" opacity="0.25"/>
+      <line x1="0" y1="200" x2="1200" y2="400" stroke="#1a1a1a" stroke-width="0.8" opacity="0.15"/>
+      <circle cx="580" cy="240" r="3" fill="#C4914A" opacity="0.6"/>
+      <circle cx="240" cy="340" r="2" fill="#3D7A6F" opacity="0.5"/>
+      <circle cx="920" cy="160" r="2" fill="#C4914A" opacity="0.5"/>
+    </svg>
+    <div class="hero-graph">
+      <div class="hero-card">
+        <div class="formula">f(x) = mx + b</div>
+        <div class="subtitle">Matemáticas para todos</div>
+        <button class="btn" onclick="showSection('intro')">Explorar →</button>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="grid-container">
+    <div class="grid-cell cell-overlay" onclick="showSection('intro')">
+      <canvas class="overlay-canvas" id="cv1" height="240"></canvas>
+      <div class="overlay-content"><h3>¿Qué es una función lineal?</h3></div>
+    </div>
+ 
+    <div class="grid-cell cell-text cell-dark" onclick="showSection('grafica')">
+      <span class="eyebrow">Visual</span>
+      <h2>Gráfica e inter­pretación</h2>
+      <p>Mueve la pendiente y observa cómo cambia la recta en tiempo real.</p>
+      <span class="link">Explorar →</span>
+    </div>
+ 
+    <div class="grid-cell cell-overlay" onclick="showSection('ejercicios')">
+      <canvas class="overlay-canvas" id="cv2" height="240"></canvas>
+      <div class="overlay-content"><h3>Ejercicios resueltos paso a paso</h3></div>
+    </div>
+ 
+    <div class="grid-cell cell-text cell-cream" onclick="showSection('aplicaciones')">
+      <span class="eyebrow">Vida real</span>
+      <h2>Aplica­ciones cotidianas</h2>
+      <p>Economía, temperatura, distancia: la recta está en todas partes.</p>
+      <span class="link">Ver ejemplos →</span>
+    </div>
+ 
+    <div class="grid-cell cell-overlay" onclick="showSection('glosario')">
+      <canvas class="overlay-canvas" id="cv3" height="240"></canvas>
+      <div class="overlay-content"><h3>Glosario de términos clave</h3></div>
+    </div>
+ 
+    <div class="grid-cell cell-text cell-teal" onclick="showSection('grafica')">
+      <span class="eyebrow">Interactivo</span>
+      <h2>Explora­dor de rectas</h2>
+      <p>Ajusta m y b y descubre qué hace cada parámetro.</p>
+      <span class="link">Abrir →</span>
+    </div>
+  </div>
+</div>
+ 
+<!-- INTRODUCCIÓN -->
+<div id="intro" class="content-panel">
+  <h1>Introducción a la <em>función lineal</em></h1>
+  <p class="prose">Una función lineal es una relación matemática entre dos variables que, al graficarse, siempre produce una línea recta. Es una de las funciones más simples y más útiles de toda la matemática.</p>
+  <div class="formula-banner">f(x) = mx + b</div>
+  <div class="parts-grid">
+    <div class="part-card"><span class="sym">m</span><span class="name">Pendiente</span><span class="desc">Indica la inclinación. Si es positivo, sube; si negativo, baja.</span></div>
+    <div class="part-card"><span class="sym">x</span><span class="name">Variable</span><span class="desc">El valor de entrada que nosotros elegimos o que cambia.</span></div>
+    <div class="part-card"><span class="sym">b</span><span class="name">Intercepto</span><span class="desc">Donde la recta cruza el eje Y, cuando x vale cero.</span></div>
+    <div class="part-card"><span class="sym">f(x)</span><span class="name">Salida</span><span class="desc">El resultado que depende del valor que tenga x.</span></div>
+  </div>
+  <p class="prose">La pendiente <strong>m</strong> es la clave de la función: si m = 0 obtenemos una línea horizontal (función constante); si |m| es grande, la recta es muy inclinada; si es pequeño, casi plana.</p>
+</div>
+ 
+<!-- GRÁFICA -->
+<div id="grafica" class="content-panel">
+  <h1>Gráfica e <em>interpretación</em></h1>
+  <p class="prose">Ajusta los valores de pendiente e intercepto y observa cómo reacciona la recta. Cada cambio tiene un significado geométrico preciso.</p>
+  <div class="explorer-wrap">
+    <h3>Explorador interactivo</h3>
+    <div class="sliders">
+      <div class="sl-row">
+        <label>Pendiente (m)</label>
+        <input type="range" id="gm" min="-5" max="5" step="0.5" value="1">
+        <span class="val" id="gm-v">1.0</span>
+      </div>
+      <div class="sl-row">
+        <label>Intercepto (b)</label>
+        <input type="range" id="gb" min="-8" max="8" step="1" value="0">
+        <span class="val" id="gb-v">0</span>
+      </div>
+    </div>
+    <canvas id="main-graph" width="800" height="360" style="width:100%;height:auto;display:block"></canvas>
+    <div class="eq-live" id="eq-live">f(x) = 1.0x + 0</div>
+  </div>
+  <p class="prose">El punto naranja marca el intercepto (0, b). La inclinación de la recta muestra visualmente qué tan grande es m. Una pendiente positiva indica crecimiento; una negativa, decrecimiento.</p>
+</div>
+ 
+<!-- EJERCICIOS -->
+<div id="ejercicios" class="content-panel">
+  <h1>Ejercicios <em>resueltos</em></h1>
+  <p class="prose" style="margin-bottom:2rem">Resuelve cada ejercicio por tu cuenta primero y luego revela la solución paso a paso.</p>
+ 
+  <div class="ejercicio">
+    <div class="num">Ejercicio 01</div>
+    <h3>Evaluar la función</h3>
+    <div class="enunciado">Dada f(x) = 2x + 3, ¿cuánto vale f(5)?</div>
+    <button class="btn-sol" onclick="toggleSol('s1', this)">Ver solución</button>
+    <div class="solucion" id="s1"><strong>Paso 1:</strong> Sustituimos x = 5<br>f(5) = 2(5) + 3<br><strong>Paso 2:</strong> Multiplicamos: 2 × 5 = 10<br>f(5) = 10 + 3<br><strong>Resultado:</strong> f(5) = <strong>13</strong></div>
+  </div>
+ 
+  <div class="ejercicio">
+    <div class="num">Ejercicio 02</div>
+    <h3>Pendiente negativa</h3>
+    <div class="enunciado">Dada f(x) = −4x + 10, ¿cuánto vale f(2)? ¿Qué indica el signo de m?</div>
+    <button class="btn-sol" onclick="toggleSol('s2', this)">Ver solución</button>
+    <div class="solucion" id="s2"><strong>Paso 1:</strong> f(2) = −4(2) + 10 = −8 + 10 = <strong>2</strong><br><strong>Interpretación:</strong> Como m = −4 es negativo, la recta desciende. Por cada unidad que avanza x, f(x) disminuye 4 unidades.</div>
+  </div>
+ 
+  <div class="ejercicio">
+    <div class="num">Ejercicio 03</div>
+    <h3>Encontrar el cero (raíz)</h3>
+    <div class="enunciado">Dada f(x) = 3x − 9, ¿dónde cruza la recta el eje X?</div>
+    <button class="btn-sol" onclick="toggleSol('s3', this)">Ver solución</button>
+    <div class="solucion" id="s3"><strong>Paso 1:</strong> Igualamos a cero: 3x − 9 = 0<br><strong>Paso 2:</strong> Sumamos 9: 3x = 9<br><strong>Paso 3:</strong> Dividimos: x = 3<br><strong>Resultado:</strong> La recta cruza el eje X en el punto <strong>(3, 0)</strong></div>
+  </div>
+ 
+  <div class="ejercicio">
+    <div class="num">Ejercicio 04</div>
+    <h3>Construir la ecuación desde dos puntos</h3>
+    <div class="enunciado">Una recta pasa por (1, 5) y (3, 11). ¿Cuál es su ecuación?</div>
+    <button class="btn-sol" onclick="toggleSol('s4', this)">Ver solución</button>
+    <div class="solucion" id="s4"><strong>Paso 1:</strong> m = (11−5)/(3−1) = 6/2 = <strong>3</strong><br><strong>Paso 2:</strong> Con punto (1, 5): 5 = 3(1) + b → b = 2<br><strong>Ecuación:</strong> f(x) = 3x + 2</div>
+  </div>
+ 
+  <div class="ejercicio">
+    <div class="num">Ejercicio 05</div>
+    <h3>Problema de contexto real</h3>
+    <div class="enunciado">Una vela mide 20 cm y se consume 2 cm por hora. ¿Cuándo se acaba? ¿Cuánto queda a las 3 horas?</div>
+    <button class="btn-sol" onclick="toggleSol('s5', this)">Ver solución</button>
+    <div class="solucion" id="s5"><strong>Modelo:</strong> f(h) = −2h + 20<br><strong>Se acaba cuando:</strong> −2h + 20 = 0 → h = <strong>10 horas</strong><br><strong>A las 3 horas:</strong> f(3) = −2(3) + 20 = 14 → quedan <strong>14 cm</strong></div>
+  </div>
+</div>
+ 
+<!-- APLICACIONES -->
+<div id="aplicaciones" class="content-panel">
+  <h1>Aplicaciones en la <em>vida real</em></h1>
+  <p class="prose" style="margin-bottom:2rem">La función lineal no es solo un concepto matemático: describe situaciones cotidianas con precisión.</p>
+  <div class="app-row">
+    <div class="app-cell">
+      <span class="cat">Economía</span>
+      <h3>Costo de un taxi</h3>
+      <p>Si el servicio cobra $2.000 de base más $500 por km: <code>f(x) = 500x + 2.000</code>. Antes de subir ya sabes cuánto pagarás por cualquier distancia.</p>
+    </div>
+    <div class="app-cell">
+      <span class="cat">Ciencias</span>
+      <h3>Conversión de temperatura</h3>
+      <p>De Celsius a Fahrenheit: <code>F = 1.8C + 32</code>. Pendiente 1.8 e intercepto 32. Una función lineal exacta usada globalmente.</p>
+    </div>
+    <div class="app-cell">
+      <span class="cat">Trabajo</span>
+      <h3>Salario por horas</h3>
+      <p>Si ganas $15.000/hora más un bono de $50.000: <code>f(h) = 15.000h + 50.000</code>. Calcula tu pago para cualquier cantidad de horas.</p>
+    </div>
+    <div class="app-cell">
+      <span class="cat">Física</span>
+      <h3>Distancia recorrida</h3>
+      <p>Un auto que lleva 50 km y viaja a 80 km/h: <code>d(t) = 80t + 50</code>. En cualquier instante t conoces su posición exacta.</p>
+    </div>
+  </div>
+</div>
+ 
+<!-- GLOSARIO -->
+<div id="glosario" class="content-panel">
+  <h1><em>Glosario</em> de términos</h1>
+  <p class="prose" style="margin-bottom:2rem">Definiciones claras para los conceptos esenciales de la función lineal.</p>
+  <div>
+    <div class="glos-item"><span class="glos-term">Función lineal</span><span class="glos-def">Relación matemática entre dos variables que produce una línea recta al graficarse. Forma general: f(x) = mx + b.</span></div>
+    <div class="glos-item"><span class="glos-term">Pendiente (m)</span><span class="glos-def">Número que indica la inclinación de la recta. Si m > 0 sube; si m < 0 baja; si m = 0 es horizontal.</span></div>
+    <div class="glos-item"><span class="glos-term">Intercepto (b)</span><span class="glos-def">Valor donde la recta cruza el eje Y. Es f(0), el resultado cuando x = 0.</span></div>
+    <div class="glos-item"><span class="glos-term">Variable independiente</span><span class="glos-def">La x: valor de entrada que elegimos o que cambia libremente. No depende de ninguna otra variable.</span></div>
+    <div class="glos-item"><span class="glos-term">Variable dependiente</span><span class="glos-def">El f(x): valor de salida que resulta de aplicar la función. Su valor depende de x.</span></div>
+    <div class="glos-item"><span class="glos-term">Cero o raíz</span><span class="glos-def">Valor de x para el cual f(x) = 0. Geométricamente es donde la recta cruza el eje X. Se calcula con x = −b/m.</span></div>
+    <div class="glos-item"><span class="glos-term">Dominio</span><span class="glos-def">Conjunto de todos los valores posibles de x. En funciones lineales básicas es el conjunto de todos los números reales.</span></div>
+    <div class="glos-item"><span class="glos-term">Función constante</span><span class="glos-def">Caso especial con m = 0. La gráfica es una línea horizontal y f(x) = b para todo valor de x.</span></div>
+  </div>
+</div>
+ 
+<footer>
+  Blog educativo — Función Lineal &nbsp;·&nbsp; Matemáticas para todos
+</footer>
+ 
+<script>
+// Section navigation
+function showSection(id) {
+  document.querySelectorAll('#home, .content-panel').forEach(el => {
+    el.classList.remove('active-section','active');
+    el.style.display = 'none';
+  });
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  var target = document.getElementById(id);
+  if(id === 'home') {
+    target.style.display = 'block';
+    document.querySelector('nav a[onclick*="home"]').classList.add('active');
+  } else {
+    target.style.display = 'block';
+    target.classList.add('active');
+  }
+}
+document.getElementById('home').style.display = 'block';
+document.querySelectorAll('.content-panel').forEach(el => el.style.display = 'none');
+ 
+// Toggle solution
+function toggleSol(id, btn) {
+  var el = document.getElementById(id);
+  var open = el.style.display === 'block';
+  el.style.display = open ? 'none' : 'block';
+  btn.textContent = open ? 'Ver solución' : 'Ocultar solución';
+}
+ 
+// Decorative canvases (grid cells)
+function drawDeco(id, color, m, b) {
+  var c = document.getElementById(id);
+  if(!c) return;
+  var W = c.offsetWidth || c.parentElement.offsetWidth || 400;
+  c.width = W; c.height = 240;
+  var ctx = c.getContext('2d');
+  ctx.clearRect(0,0,W,240);
+  ctx.fillStyle = '#F7F4EF';
+  ctx.fillRect(0,0,W,240);
+  var sc = 25, ox = W/2, oy = 120;
+  ctx.strokeStyle = 'rgba(180,170,155,0.3)'; ctx.lineWidth = 0.5;
+  for(var gx = -20; gx <= 20; gx++) {
+    ctx.beginPath(); ctx.moveTo(ox+gx*sc,0); ctx.lineTo(ox+gx*sc,240); ctx.stroke();
+  }
+  for(var gy = -10; gy <= 10; gy++) {
+    ctx.beginPath(); ctx.moveTo(0,oy+gy*sc); ctx.lineTo(W,oy+gy*sc); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(120,110,100,0.4)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox,0); ctx.lineTo(ox,240); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, oy - (m*(-ox/sc)+b)*sc);
+  ctx.lineTo(W, oy - (m*((W-ox)/sc)+b)*sc);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(ox, oy-b*sc, 4, 0, Math.PI*2); ctx.fill();
+}
+setTimeout(function(){
+  drawDeco('cv1','#C4914A', 1.5, 2);
+  drawDeco('cv2','#3D7A6F', -1, 3);
+  drawDeco('cv3','#534AB7', 2, -1);
+}, 100);
+ 
+// Main graph
+function drawMain() {
+  var c = document.getElementById('main-graph');
+  if(!c) return;
+  var W = c.width, H = c.height;
+  var m = parseFloat(document.getElementById('gm').value);
+  var b = parseFloat(document.getElementById('gb').value);
+  document.getElementById('gm-v').textContent = m.toFixed(1);
+  document.getElementById('gb-v').textContent = b.toFixed(0);
+  var sign = b >= 0 ? ' + ' : ' − ';
+  document.getElementById('eq-live').textContent = 'f(x) = ' + m.toFixed(1) + 'x' + sign + Math.abs(b).toFixed(0);
+  var ctx = c.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#F7F4EF'; ctx.fillRect(0,0,W,H);
+  var sc = 35, ox = W/2, oy = H/2;
+  ctx.strokeStyle = 'rgba(180,170,155,0.35)'; ctx.lineWidth = 0.5;
+  for(var gx=-15;gx<=15;gx++){ctx.beginPath();ctx.moveTo(ox+gx*sc,0);ctx.lineTo(ox+gx*sc,H);ctx.stroke();}
+  for(var gy=-8;gy<=8;gy++){ctx.beginPath();ctx.moveTo(0,oy+gy*sc);ctx.lineTo(W,oy+gy*sc);ctx.stroke();}
+  ctx.strokeStyle='rgba(100,90,80,0.5)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(W,oy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,H);ctx.stroke();
+  ctx.fillStyle='rgba(100,90,80,0.6)';ctx.font='11px Jost,sans-serif';
+  for(var tx=-10;tx<=10;tx++){if(tx!==0)ctx.fillText(tx,ox+tx*sc-4,oy+14);}
+  for(var ty=-6;ty<=6;ty++){if(ty!==0)ctx.fillText(-ty,ox+6,oy+ty*sc+4);}
+  ctx.strokeStyle='#C4914A';ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.moveTo(0, oy-(m*(-ox/sc)+b)*sc);
+  ctx.lineTo(W, oy-(m*((W-ox)/sc)+b)*sc);
+  ctx.stroke();
+  ctx.fillStyle='#C4914A';
+  ctx.beginPath();ctx.arc(ox,oy-b*sc,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='white';
+  ctx.beginPath();ctx.arc(ox,oy-b*sc,3,0,Math.PI*2);ctx.fill();
+}
+document.getElementById('gm').addEventListener('input', drawMain);
+document.getElementById('gb').addEventListener('input', drawMain);
+setTimeout(drawMain, 150);
+window.addEventListener('resize', function(){
+  drawDeco('cv1','#C4914A',1.5,2);
+  drawDeco('cv2','#3D7A6F',-1,3);
+  drawDeco('cv3','#534AB7',2,-1);
+  drawMain();
+});
+</script>
+</body>
+</html>
+ 
